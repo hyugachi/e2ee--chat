@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GhostWire E2EE Chat</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="landingView" class="card landing-card">
+        <p class="brand">GHOSTWIRE</p>
+        <h1>Anonymous End-to-End Room Chat</h1>
+        <p class="subtitle">Semua pesan dienkripsi di browser Anda. Server hanya melihat ciphertext.</p>
+
+        <div class="field-grid">
+          <label>
+            Nama Room
+            <input id="roomNameInput" type="text" placeholder="contoh: riset-kriptografi" />
+          </label>
+
+          <label>
+            Password
+            <input id="roomPasswordInput" type="password" placeholder="minimal 8 karakter disarankan" />
+          </label>
+
+          <button id="generateHashBtn" type="button">Generate Hash</button>
+
+          <label>
+            Generated Room Hash
+            <textarea id="generatedHashOutput" rows="2" readonly placeholder="hash akan muncul di sini"></textarea>
+          </label>
+
+          <label class="switch-row">
+            <input id="haveHashToggle" type="checkbox" />
+            <span>Have a room hash?</span>
+          </label>
+
+          <label id="existingHashWrap" class="hidden">
+            Room Hash
+            <textarea id="existingHashInput" rows="2" placeholder="paste hash room di sini"></textarea>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="enterRoomBtn" type="button">Masuk Room Chat</button>
+        </div>
+      </section>
+
+      <section id="chatView" class="card chat-card hidden">
+        <header class="chat-header">
+          <div>
+            <p class="status-chip">E2EE ACTIVE</p>
+            <h2>Room Chat</h2>
+            <p id="roomInfo" class="room-info"></p>
+            <p id="identityInfo" class="identity-info"></p>
+          </div>
+          <button id="leaveBtn" class="secondary" type="button">Keluar</button>
+        </header>
+
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input id="messageInput" type="text" placeholder="Tulis pesan terenkripsi..." autocomplete="off" />
+          <button type="submit" id="sendBtn">Kirim</button>
+        </form>
+      </section>
+    </main>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
