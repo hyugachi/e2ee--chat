@@ -62,11 +62,28 @@
 
         <form id="chatForm" class="chat-form">
           <input id="messageInput" type="text" placeholder="Tulis pesan terenkripsi..." autocomplete="off" />
-          <button type="submit" id="sendBtn">Kirim</button>
+          <div class="composer-actions">
+            <input id="fileInput" type="file" class="hidden" />
+            <button type="button" id="attachBtn" class="outline">Lampirkan Dokumen/Foto</button>
+            <button type="submit" id="sendBtn">Kirim</button>
+          </div>
         </form>
+        <p id="fileInfo" class="system-note">Maksimum file 20MB. Nama file dan isi file akan dienkripsi end-to-end. File hanya bisa dilihat di web, tidak bisa didownload.</p>
       </section>
+
+      <div id="fileViewerModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+          <header class="modal-header">
+            <h3 id="fileViewerTitle">File Viewer</h3>
+            <button id="closeViewerBtn" class="close-btn" type="button">✕</button>
+          </header>
+          <div id="fileViewerBody" class="file-viewer-body"></div>
+        </div>
+      </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
     <script src="./app.js" type="module"></script>
   </body>
 </html>

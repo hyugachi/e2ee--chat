@@ -8,6 +8,9 @@ Web chat berbasis room dengan end-to-end encryption (E2EE). Pesan dienkripsi di 
 - Generate room hash dari Nama Room + Password
 - Masuk ke room menggunakan room hash yang sudah ada
 - Enkripsi dan dekripsi pesan terjadi di browser
+- Lampiran foto/dokumen maksimal 20MB
+- Nama file dan isi file lampiran terenkripsi end-to-end
+- Auto purge data room saat semua member keluar
 - Server hanya melihat ciphertext, IV, dan metadata minimum
 
 ## Prasyarat
@@ -73,6 +76,7 @@ http://localhost:3000
 
 - Key enkripsi diturunkan dari room hash.
 - Server tidak menyimpan plaintext pesan.
+- Saat room kosong, cache sesi terenkripsi di memori server dihapus otomatis.
 - Semua pesan diproses end-to-end di browser masing-masing client.
 - Untuk production, sebaiknya tambahkan autentikasi yang lebih kuat, rate limiting, dan forward secrecy.
 

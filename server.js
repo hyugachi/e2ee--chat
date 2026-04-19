@@ -6,15 +6,38 @@ const { WebSocketServer } = require("ws");
 
 const app = express();
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, maxPayload: 32 * 1024 * 1024 });
 
 const PORT = process.env.PORT || 3000;
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_B64_PAYLOAD = Math.ceil((MAX_FILE_SIZE * 4) / 3) + 8192;
 
-// Room map: roomId -> Set<WebSocket>
+// Room map: roomId -> { clients: Set<WebSocket>, cache: Array<object> }
 const rooms = new Map();
 
 function roomTag(roomId) {
   return `${roomId.slice(0, 10)}...${roomId.slice(-6)}`;
+}
+
+function ensureRoom(roomId) {
+  let room = rooms.get(roomId);
+  if (!room) {
+    room = {
+      clients: new Set(),
+      cache: []
+    };
+    rooms.set(roomId, room);
+  }
+  return room;
+}
+
+function pushCacheRecord(roomId, record) {
+  const room = rooms.get(roomId);
+  if (!room) {
+    return;
+  }
+
+  room.cache.push(record);
 }
 
 function logEncryptedRelay(packet, currentRoomId) {
@@ -29,16 +52,24 @@ function logEncryptedRelay(packet, currentRoomId) {
   );
 }
 
-function joinRoom(ws, roomId) {
-  let room = rooms.get(roomId);
-  if (!room) {
-    room = new Set();
-    rooms.set(roomId, room);
-  }
+function logEncryptedFileRelay(packet, currentRoomId) {
+  const digest = crypto
+    .createHash("sha256")
+    .update(`${packet.ivMeta}.${packet.encryptedMeta}.${packet.ivData}.${packet.encryptedData}`)
+    .digest("hex")
+    .slice(0, 20);
 
-  room.add(ws);
+  console.log(
+    `[E2EE-FILE-RELAY] room=${roomTag(currentRoomId)} sender=${packet.sender} metaLen=${packet.encryptedMeta.length} dataLen=${packet.encryptedData.length} digest=${digest}`
+  );
+}
+
+function joinRoom(ws, roomId) {
+  const room = ensureRoom(roomId);
+
+  room.clients.add(ws);
   ws.roomId = roomId;
-  console.log(`[ROOM-JOIN] room=${roomTag(roomId)} members=${room.size}`);
+  console.log(`[ROOM-JOIN] room=${roomTag(roomId)} members=${room.clients.size}`);
 }
 
 function leaveRoom(ws) {
@@ -53,12 +84,15 @@ function leaveRoom(ws) {
     return;
   }
 
-  room.delete(ws);
-  if (room.size === 0) {
+  room.clients.delete(ws);
+  if (room.clients.size === 0) {
+    const purgedCount = room.cache.length;
+    room.cache = [];
+    console.log(`[ROOM-PURGE] room=${roomTag(roomId)} cacheRecords=${purgedCount}`);
     console.log(`[ROOM-EMPTY] room=${roomTag(roomId)} removed=true`);
     rooms.delete(roomId);
   } else {
-    console.log(`[ROOM-LEAVE] room=${roomTag(roomId)} members=${room.size}`);
+    console.log(`[ROOM-LEAVE] room=${roomTag(roomId)} members=${room.clients.size}`);
   }
 
   ws.roomId = null;
@@ -70,7 +104,7 @@ function broadcastToRoom(roomId, sender, payload) {
     return;
   }
 
-  for (const client of room) {
+  for (const client of room.clients) {
     if (client !== sender && client.readyState === 1) {
       client.send(payload);
     }
@@ -126,6 +160,51 @@ wss.on("connection", (ws) => {
       }
 
       logEncryptedRelay(packet, ws.roomId);
+      pushCacheRecord(ws.roomId, {
+        kind: "text",
+        ts: packet.ts,
+        digest: crypto.createHash("sha256").update(`${packet.iv}.${packet.encrypted}`).digest("hex").slice(0, 16)
+      });
+      broadcastToRoom(ws.roomId, ws, JSON.stringify(packet));
+      return;
+    }
+
+    if (message.type === "cipher-file") {
+      if (!ws.roomId) {
+        ws.send(JSON.stringify({ type: "error", message: "Join a room first." }));
+        return;
+      }
+
+      const packet = {
+        type: "cipher-file",
+        sender: String(message.sender || "Anonymous").slice(0, 32),
+        encryptedMeta: String(message.encryptedMeta || ""),
+        ivMeta: String(message.ivMeta || ""),
+        encryptedData: String(message.encryptedData || ""),
+        ivData: String(message.ivData || ""),
+        ts: Date.now()
+      };
+
+      if (!packet.encryptedMeta || !packet.ivMeta || !packet.encryptedData || !packet.ivData) {
+        ws.send(JSON.stringify({ type: "error", message: "Missing encrypted file payload." }));
+        return;
+      }
+
+      if (packet.encryptedData.length > MAX_B64_PAYLOAD) {
+        ws.send(JSON.stringify({ type: "error", message: "Encrypted file exceeds 20MB limit." }));
+        return;
+      }
+
+      logEncryptedFileRelay(packet, ws.roomId);
+      pushCacheRecord(ws.roomId, {
+        kind: "file",
+        ts: packet.ts,
+        digest: crypto
+          .createHash("sha256")
+          .update(`${packet.ivMeta}.${packet.encryptedMeta}.${packet.ivData}.${packet.encryptedData}`)
+          .digest("hex")
+          .slice(0, 16)
+      });
       broadcastToRoom(ws.roomId, ws, JSON.stringify(packet));
       return;
     }

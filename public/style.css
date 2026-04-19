@@ -133,6 +133,17 @@ button.secondary {
   color: #1f0810;
 }
 
+button.outline {
+  background: transparent;
+  border: 1px solid rgba(65, 230, 174, 0.5);
+  color: var(--accent);
+}
+
+button.outline:hover:enabled {
+  background: rgba(65, 230, 174, 0.15);
+  box-shadow: none;
+}
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
@@ -226,10 +237,31 @@ button:disabled {
   margin-bottom: 0.25rem;
 }
 
+.file-pill {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: var(--accent-2);
+  text-decoration: none;
+  border: 1px solid rgba(109, 244, 197, 0.45);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.file-pill:hover {
+  background: rgba(109, 244, 197, 0.15);
+}
+
 .chat-form {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.6rem;
+}
+
+.composer-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .hidden {
@@ -239,6 +271,154 @@ button:disabled {
 .system-note {
   color: var(--muted);
   font-size: 0.82rem;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.modal-content {
+  position: relative;
+  z-index: 10000;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  max-width: 90vw;
+  max-height: 90vh;
+  width: 800px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8);
+  animation: rise-in 300ms ease both;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.close-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+
+.close-btn:hover {
+  background: rgba(65, 230, 174, 0.1);
+  box-shadow: none;
+  transform: none;
+}
+
+.file-viewer-body {
+  overflow-y: auto;
+  padding: 1rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.file-preview-image {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.file-preview-frame {
+  width: 100%;
+  min-height: 70vh;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(8, 16, 27, 0.84);
+}
+
+.file-preview-media {
+  width: 100%;
+  max-width: 760px;
+}
+
+.file-preview-text {
+  background: rgba(8, 16, 27, 0.84);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.file-preview-docx {
+  width: 100%;
+  max-height: 72vh;
+  overflow-y: auto;
+  background: rgba(8, 16, 27, 0.84);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  line-height: 1.6;
+}
+
+.file-preview-docx table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.file-preview-docx td,
+.file-preview-docx th {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.45rem;
+}
+
+.file-preview-unsupported {
+  text-align: center;
+  color: var(--muted);
+}
+
+.file-preview-unsupported p {
+  margin: 0.5rem 0;
 }
 
 @keyframes rise-in {
@@ -260,5 +440,9 @@ button:disabled {
 
   .chat-form {
     grid-template-columns: 1fr;
+  }
+
+  .composer-actions {
+    width: 100%;
   }
 }
